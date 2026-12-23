@@ -100,6 +100,65 @@ Make FSF's generated CSS output (spacing classes/variables) directly consumable 
 
 ---
 
+## Near-Term Priority: Range Wizard (build the scale from smallest size, largest size and step count)
+
+**Status:** Idea, scoped below, not scheduled  
+**Complexity:** Medium  
+**Source:** Jim, 2026-12-23. The same idea is in Fluid Font Forge's roadmap. Task P-FSF-011.
+
+Today the user picks a base size and ratios, and the table follows. Most people think in end points instead: "my smallest gap is 4px on a phone and 6px on a desktop, my largest section padding is 48px on a phone and 120px on a desktop, and I want seven sizes." The wizard works backwards from those end points to the ratio and the table.
+
+#### Entry form
+
+A simple form with two panels:
+
+| Panel | Asks for |
+|-------|----------|
+| **Max viewport** (top) | Smallest space size, largest space size |
+| **Min viewport** (bottom) | Smallest space size, largest space size |
+
+Asked once, below both panels: **number of steps** (both columns fill the same rows, so the count is shared) and **steps below medium** (see Naming). Sizes are entered in px or rem, following the plugin's unit switch.
+
+#### Calculation
+
+Each panel is solved separately, giving the min-viewport ratio and the max-viewport ratio:
+
+- **Exact ratio:** r = (largest / smallest)^(1 / (steps − 1)).
+- **Best-fit named ratio:** the nearest of the plugin's named ratios (Minor Second 1.067 through Perfect Fourth 1.333; P-FSF-002 would add Perfect Fifth and Golden).
+
+The wizard shows both and lets the user choose:
+
+- **Named ratio:** keeps the musical ratio. The smallest step stays as entered; the largest lands near the entered value, and the wizard shows the difference.
+- **Exact ratio:** hits both end points; the ratio is shown as a custom value. Needed when the exact ratio falls outside the named list, which is common for spacing: 4 → 120px over seven steps needs 1.76.
+
+The wizard then writes the plugin's normal settings (base size, the two ratios) and the step rows. From there the usual table, preview and CSS output take over, so the wizard is a front end and needs no second engine. The base step is medium: smallest × r^(number of steps below medium). Depends on P-FSF-010: the ratio settings must actually drive the table first.
+
+#### Naming
+
+Steps are named outwards from medium:
+
+| Steps | Names |
+|-------|-------|
+| 3 | s, m, l |
+| 5 | xs, s, m, l, xl |
+| 7 | 2xs, xs, s, m, l, xl, 2xl |
+
+**Steps below medium** biases the scale toward the large side. Spacing systems usually need more large steps (section padding) than tiny ones. It defaults to the centred value (2 of 5). Example: six steps with 1 below medium gives s, m, l, xl, 2xl, 3xl. With an even step count and the default, the extra step goes on the large side (Jim, 2026-12-23). Names follow FSF's current naming scheme. (Decided 2026-12-23: this field replaces the earlier "bias" idea.)
+
+**Step arrows on the size table:** an up/down arrow pair on the table shifts the whole supplied set one step along the scale, so the user can fine-tune after generating without reopening the wizard. Confirmed by Jim, 2026-12-23:
+
+- The arrows move medium one row.
+- The sizes stay; the names re-label. For example, ↑ turns s, m, l, xl, 2xl, 3xl into xs, s, m, l, xl, 2xl.
+- Each press updates "steps below medium".
+
+#### Behaviour
+
+- Generating replaces the current table, so the wizard asks first. The JSON export is the way back.
+- Later: keep pinned steps (P-FSF-005) when the wizard regenerates.
+- Viewport widths come from the plugin's existing settings. If FSF and FFF share viewports (P-FSF-004), the two wizards line up.
+
+---
+
 ## Phase 1: Design Workflow Integration (v1.3.x)
 
 **Target:** Q1-Q2 2026  
